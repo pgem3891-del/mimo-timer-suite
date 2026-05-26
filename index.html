@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo Timer Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #c2410c 100%);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1::before {
+            content: '⏱️';
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 10px;
+        }
+
+        .add-timer {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-timer input {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .add-timer input[type="text"] {
+            min-width: 200px;
+        }
+
+        .add-timer input[type="number"] {
+            width: 80px;
+            text-align: center;
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .time-inputs span {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .btn-add {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(249, 115, 22, 0.4);
+        }
+
+        .quick-presets {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .preset-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 30px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .timer-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .timer-card.running {
+            border: 3px solid #22c55e;
+        }
+
+        .timer-card.paused {
+            border: 3px solid #f97316;
+        }
+
+        .timer-card.completed {
+            border: 3px solid #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 40px rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 10px 60px rgba(239, 68, 68, 0.6); }
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .timer-status {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-ready {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .status-running {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-paused {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-completed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #1a1a2e;
+            margin: 20px 0;
+        }
+
+        .timer-progress {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .timer-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f97316, #ea580c);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .timer-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .timer-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .timer-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.7);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .alarm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .alarm-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .alarm-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(1deg); }
+        }
+
+        .alarm-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .alarm-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .alarm-message {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .alarm-dismiss {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .add-timer {
+                flex-direction: column;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Timer Suite</h1>
+            <p class="subtitle">Multiple countdown timers running simultaneously</p>
+        </header>
+
+        <div class="add-timer">
+            <input type="text" id="timerName" placeholder="Timer name">
+            <div class="time-inputs">
+                <input type="number" id="hoursInput" min="0" max="99" value="0">
+                <span>hr</span>
+                <input type="number" id="minutesInput" min="0" max="59" value="5">
+                <span>min</span>
+                <input type="number" id="secondsInput" min="0" max="59" value="0">
+                <span>sec</span>
+            </div>
+            <button class="btn-add" onclick="addTimer()">+ Add Timer</button>
+        </div>
+
+        <div class="quick-presets">
+            <button class="preset-btn" onclick="addPreset(1, 'Quick Timer')">⚡ 1 min</button>
+            <button class="preset-btn" onclick="addPreset(5, 'Short Break')">☕ 5 min</button>
+            <button class="preset-btn" onclick="addPreset(10, 'Medium Timer')">⏰ 10 min</button>
+            <button class="preset-btn" onclick="addPreset(15, 'Quarter Hour')">🕐 15 min</button>
+            <button class="preset-btn" onclick="addPreset(25, 'Pomodoro')">🍅 25 min</button>
+            <button class="preset-btn" onclick="addPreset(30, 'Half Hour')">🕕 30 min</button>
+            <button class="preset-btn" onclick="addPreset(60, 'One Hour')">⏰ 1 hour</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="activeTimers">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalTimers">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedTimers">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <div class="timers-grid" id="timersGrid">
+            <!-- Timers will be rendered here -->
+        </div>
+    </div>
+
+    <div class="alarm-overlay" id="alarmOverlay">
+        <div class="alarm-box">
+            <div class="alarm-icon">⏰</div>
+            <h2 class="alarm-title" id="alarmTitle">Timer Complete!</h2>
+            <p class="alarm-message" id="alarmMessage">Your timer has finished</p>
+            <button class="alarm-dismiss" onclick="dismissAlarm()">Dismiss</button>
+        </div>
+    </div>
+
+    <script>
+        let timers = [];
+        let completedCount = 0;
+        let audioContext = null;
+
+        function init() {
+            loadData();
+            renderTimers();
+            updateStats();
+            
+            // Update every 100ms for smooth display
+            setInterval(updateRunningTimers, 100);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('mimoTimers');
+            const savedCompleted = localStorage.getItem('mimoCompletedCount');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                // Restore remaining time based on elapsed time
+                timers = parsed.map(t => {
+                    if (t.status === 'running') {
+                        const elapsed = (Date.now() - t.startedAt) / 1000;
+                        t.remaining = Math.max(0, t.remaining - elapsed);
+                        if (t.remaining <= 0) {
+                            t.status = 'completed';
+                            t.remaining = 0;
+                        }
+                    }
+                    return t;
+                });
+            }
+            if (savedCompleted) completedCount = parseInt(savedCompleted);
+        }
+
+        function saveData() {
+            // Save running timers with their start time
+            const toSave = timers.map(t => {
+                if (t.status === 'running') {
+                    return { ...t, startedAt: Date.now() };
+                }
+                return t;
+            });
+            localStorage.setItem('mimoTimers', JSON.stringify(toSave));
+            localStorage.setItem('mimoCompletedCount', completedCount.toString());
+        }
+
+        function addTimer() {
+            const name = document.getElementById('timerName').value.trim() || 'Timer';
+            const hours = parseInt(document.getElementById('hoursInput').value) || 0;
+            const minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+            const seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+            
+            const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+            
+            if (totalSeconds <= 0) {
+                alert('Please set a time greater than 0');
+                return;
+            }
+
+            timers.push({
+                id: Date.now().toString(),
+                name,
+                totalSeconds: totalSeconds,
+                remaining: totalSeconds,
+                status: 'ready',
+                createdAt: Date.now()
+            });
+
+            document.getElementById('timerName').value = '';
+            saveData();
+            renderTimers();
+            updateStats();
+        }
+
+        function addPreset(minutes, name) {
+            timers.push({
+                id: Date.now().toString(),
+                name,
+                totalSeconds: minutes * 60,
+                remaining: minutes * 60,
+                status: 'ready',
+                createdAt: Date.now()
+            });
+
+            saveData();
+            renderTimers();
+            updateStats();
+        }
+
+        function startTimer(id) {
+            const timer = timers.find(t => t.id === id);
+            if (timer && timer.status !== 'completed') {
+                timer.status = 'running';
+                timer.startedAt = Date.now();
+                saveData();
+                renderTimers();
+                updateStats();
+            }
+        }
+
+        function pauseTimer(id) {
+            const timer = timers.find(t => t.id === id);
+            if (timer && timer.status === 'running') {
+                timer.status = 'paused';
+                saveData();
+                renderTimers();
+                updateStats();
+            }
+        }
+
+        function resetTimer(id) {
+            const timer = timers.find(t => t.id === id);
+            if (timer) {
+                timer.remaining = timer.totalSeconds;
+                timer.status = 'ready';
+                delete timer.startedAt;
+                saveData();
+                renderTimers();
+                updateStats();
+            }
+        }
+
+        function deleteTimer(id) {
+            timers = timers.filter(t => t.id !== id);
+            saveData();
+            renderTimers();
+            updateStats();
+        }
+
+        function updateRunningTimers() {
+            let needsUpdate = false;
+            
+            timers.forEach(timer => {
+                if (timer.status === 'running') {
+                    const elapsed = (Date.now() - timer.startedAt) / 1000;
+                    timer.remaining = Math.max(0, timer.totalSeconds - elapsed);
+                    
+                    if (timer.remaining <= 0) {
+                        timer.status = 'completed';
+                        timer.remaining = 0;
+                        completedCount++;
+                        triggerAlarm(timer);
+                        needsUpdate = true;
+                    }
+                }
+            });
+
+            if (needsUpdate) {
+                saveData();
+                updateStats();
+            }
+
+            // Update display without full re-render
+            timers.forEach(timer => {
+                const display = document.querySelector(`[data-display="${timer.id}"]`);
+                if (display) {
+                    display.textContent = formatTime(timer.remaining);
+                }
+                
+                const progressBar = document.querySelector(`[data-progress="${timer.id}"]`);
+                if (progressBar) {
+                    const percent = ((timer.totalSeconds - timer.remaining) / timer.totalSeconds) * 100;
+                    progressBar.style.width = `${percent}%`;
+                }
+            });
+        }
+
+        function formatTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            
+            if (hrs > 0) {
+                return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'running': return 'status-running';
+                case 'paused': return 'status-paused';
+                case 'completed': return 'status-completed';
+                default: return 'status-ready';
+            }
+        }
+
+        function renderTimers() {
+            const grid = document.getElementById('timersGrid');
+            
+            if (timers.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⏱️</div>
+                        <h3>No timers yet</h3>
+                        <p>Add a timer to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = timers.map(timer => {
+                const percent = ((timer.totalSeconds - timer.remaining) / timer.totalSeconds) * 100;
+                const elapsed = formatTime(timer.totalSeconds - timer.remaining);
+                
+                return `
+                    <div class="timer-card ${timer.status}">
+                        <div class="timer-header">
+                            <span class="timer-name">${escapeHtml(timer.name)}</span>
+                            <span class="timer-status ${getStatusClass(timer.status)}">${timer.status}</span>
+                        </div>
+                        
+                        <div class="timer-display" data-display="${timer.id}">${formatTime(timer.remaining)}</div>
+                        
+                        <div class="timer-progress">
+                            <div class="timer-progress-bar" data-progress="${timer.id}" style="width: ${percent}%"></div>
+                        </div>
+                        
+                        <div class="timer-controls">
+                            ${timer.status === 'completed' ? `
+                                <button class="timer-btn btn-reset" onclick="resetTimer('${timer.id}')">Reset</button>
+                            ` : timer.status === 'running' ? `
+                                <button class="timer-btn btn-pause" onclick="pauseTimer('${timer.id}')">Pause</button>
+                                <button class="timer-btn btn-reset" onclick="resetTimer('${timer.id}')">Reset</button>
+                            ` : `
+                                <button class="timer-btn btn-start" onclick="startTimer('${timer.id}')">Start</button>
+                                <button class="timer-btn btn-reset" onclick="resetTimer('${timer.id}')">Reset</button>
+                            `}
+                            <button class="timer-btn btn-delete" onclick="deleteTimer('${timer.id}')">×</button>
+                        </div>
+                        
+                        <div class="timer-meta">
+                            <span>Total: ${formatTime(timer.totalSeconds)}</span>
+                            <span>Elapsed: ${elapsed}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const active = timers.filter(t => t.status === 'running').length;
+            const total = timers.length;
+            
+            document.getElementById('activeTimers').textContent = active;
+            document.getElementById('totalTimers').textContent = total;
+            document.getElementById('completedTimers').textContent = completedCount;
+        }
+
+        function triggerAlarm(timer) {
+            document.getElementById('alarmTitle').textContent = '⏰ Timer Complete!';
+            document.getElementById('alarmMessage').textContent = `"${timer.name}" has finished`;
+            document.getElementById('alarmOverlay').classList.add('show');
+            
+            playAlarmSound();
+            
+            // Browser notification
+            if (Notification.permission === 'granted') {
+                new Notification('Timer Complete!', {
+                    body: `"${timer.name}" has finished`,
+                    icon: '⏰'
+                });
+            }
+        }
+
+        function dismissAlarm() {
+            document.getElementById('alarmOverlay').classList.remove('show');
+            stopAlarmSound();
+            renderTimers();
+        }
+
+        function playAlarmSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            // Beep pattern
+            let time = audioContext.currentTime;
+            for (let i = 0; i < 3; i++) {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 880;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+                
+                oscillator.start(time);
+                oscillator.stop(time + 0.3);
+                
+                time += 0.5;
+            }
+        }
+
+        function stopAlarmSound() {
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Request notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        init();
+    </script>
+</body>
+</html>
